@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Ibadah Syukur</title>
+    
+    <!-- Libraries: Tailwind, AOS (Animate On Scroll), FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pinyon+Script&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepPurple: '#2E0249', 
+                        royalGold: '#D4AF37',
+                        softLilac: '#F3E5F5',
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],     // Untuk Judul Tegas
+                        script: ['Pinyon Script', 'cursive'], // Untuk Tulisan Sambung Estetik
+                        body: ['Quicksand', 'sans-serif'], // Untuk text bacaan
+                    },
+                    backgroundImage: {
+                        'paper-pattern': "url('https://www.transparenttextures.com/patterns/cream-paper.png')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- 1. CORE STYLES --- */
+        body {
+            overflow: hidden; /* Lock scroll awal */
+            background-color: #1a1a1a;
+        }
+
+        /* --- 2. ENVELOPE 3D SYSTEM (UPGRADED) --- */
+        .envelope-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #2E0249 0%, #000000 100%);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1.5s ease-in-out, visibility 1.5s;
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.02);
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: #4a1c6e;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            z-index: 10;
+            overflow: hidden;
+            border-radius: 0 0 5px 5px;
+        }
+        /* Tekstur Kertas Amplop */
+        .envelope-body::before {
+            content:''; position: absolute; inset:0; 
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png'); opacity: 0.1;
+        }
+
+        /* Lipatan Kiri Kanan */
+        .envelope-left, .envelope-right {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            z-index: 20;
+            border-style: solid;
+        }
+        .envelope-left {
+            left: 0;
+            border-width: 110px 0 110px 160px;
+            border-color: transparent transparent transparent #5e2d87;
+        }
+        .envelope-right {
+            right: 0;
+            border-width: 0 0 220px 160px;
+            border-color: transparent transparent #55247a transparent;
+        }
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-width: 0 160px 120px 160px;
+            border-style: solid;
+            border-color: transparent transparent #652d91 transparent;
+            z-index: 21;
+        }
+
+        /* Tutup Amplop (Flap) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            border-width: 120px 160px 0 160px;
+            border-style: solid;
+            border-color: #703aa1 transparent transparent transparent;
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 30;
+        }
+        
+        /* Garis Emas di Flap */
+        .envelope-flap::after {
+            content: '';
+            position: absolute;
+            top: -115px; left: -155px;
+            width: 310px; height: 110px;
+            border-top: 2px solid #D4AF37;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            opacity: 0.5;
+        }
+
+        /* Kartu Undangan (Isi) */
+        .invitation-card-preview {
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 0;
+            background: #fff;
+            z-index: 5;
+            border-radius: 4px;
+            transition: transform 1s ease-in-out 0.5s;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 -5px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Animasi Buka */
+        .open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            transition-delay: 0s;
+        }
+        .open .invitation-card-preview {
+            transform: translateY(-150px) scale(1.1);
+            z-index: 40;
+        }
+
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 80px; left: 50%;
+            transform: translateX(-50%);
+            width: 55px; height: 55px;
+            background: radial-gradient(#D4AF37, #8B6914);
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 40;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 24px; color: #2E0249;
+            border: 1px solid #FFD700;
+            cursor: pointer;
+            transition: opacity 0.5s;
+        }
+        .open .wax-seal { opacity: 0; pointer-events: none; }
+
+        /* --- 3. MAIN CONTENT (GLASSMORPHISM) --- */
+        #main-invitation {
+            display: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+            /* Background Parallax Image */
+            background: url('https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+        }
+        
+        /* Overlay Gradient Ungu Gelap Transparan */
+        .bg-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(46, 2, 73, 0.85), rgba(0, 0, 0, 0.9));
+            z-index: 0;
+        }
+
+        /* Glass Card Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Arch Image (Foto Jendela Gereja Style) */
+        .arch-image {
+            border-radius: 200px 200px 20px 20px;
+            border: 4px solid #D4AF37;
+            padding: 5px;
+            background: white;
+        }
+
+        /* Floating Animation */
+        .floating { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Music Button */
+        .music-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            background: #D4AF37; color: #2E0249;
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 999;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            border: 2px solid white;
+            cursor: pointer;
+            animation: spin 8s linear infinite;
+        }
+        .music-stopped { animation: none; opacity: 0.6; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Ornate Divider */
+        .ornament-line {
+            display: flex; align-items: center; justify-content: center; margin: 20px 0;
+        }
+        .ornament-line::before, .ornament-line::after {
+            content: ''; height: 1px; background: #D4AF37; width: 60px; margin: 0 15px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <!-- AUDIO PLAYER HIDDEN -->
+    <div id="youtube-player" style="display:none;"></div>
+
+    <!-- 1. ENVELOPE SECTION -->
+    <section id="envelope-section" class="envelope-overlay">
+        <div class="envelope-container" id="envelope">
+            
+            <!-- Isi Kartu (Preview saat keluar) -->
+            <div class="invitation-card-preview border border-royalGold/30">
+                <div class="h-full border border-royalGold/20 p-4 flex flex-col justify-center items-center bg-paper-pattern">
+                    <i class="fas fa-church text-royalGold text-2xl mb-2"></i>
+                    <h2 class="font-cinzel text-deepPurple font-bold text-lg">Undangan Ibadah</h2>
+                    <p class="font-script text-2xl mt-2">Keluarga Besar</p>
+                    <p class="font-body text-sm font-bold">[Nama Keluarga]</p>
+                </div>
+            </div>
+
+            <!-- Bagian Amplop -->
+            <div class="envelope-body">
+                <div class="envelope-left"></div>
+                <div class="envelope-right"></div>
+                <div class="envelope-bottom"></div>
+            </div>
+            <div class="envelope-flap"></div>
+
+            <!-- Segel Lilin -->
+            <div class="wax-seal" onclick="openEnvelope()">
+                <i class="fas fa-cross"></i>
+            </div>
+        </div>
+
+        <!-- Nama Tamu -->
+        <div id="guest-label" class="mt-20 text-center text-white transition-opacity duration-500">
+            <p class="font-body text-xs tracking-[0.2em] uppercase mb-2 opacity-80">Kepada Yang Terkasih</p>
+            <h1 class="font-cinzel text-2xl text-royalGold font-bold" id="guest-name">Nama Tamu</h1>
+            <p class="text-[10px] mt-4 text-gray-400 animate-pulse">(Ketuk segel untuk membuka)</p>
+        </div>
+    </section>
+
+
+    <!-- 2. MAIN WEBSITE CONTENT -->
+    <main id="main-invitation" class="min-h-screen w-full relative pb-20">
+        <div class="bg-overlay"></div> <!-- Dark Gradient Overlay -->
+
+        <!-- Music Control -->
+        <button onclick="toggleMusic()" class="music-btn" id="music-control">
+            <i class="fas fa-compact-disc text-2xl"></i>
+        </button>
+
+        <div class="relative z-10 max-w-lg mx-auto min-h-screen flex flex-col">
+            
+            <!-- CARD UTAMA (White Glass) -->
+            <div class="glass-card mt-12 mb-12 mx-4 rounded-t-full rounded-b-lg overflow-hidden flex-grow shadow-2xl relative">
+                
+                <!-- Hiasan Sudut Emas -->
+                <div class="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-royalGold rounded-tl-3xl opacity-60"></div>
+                <div class="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-royalGold rounded-tr-3xl opacity-60"></div>
+                <div class="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-royalGold rounded-bl-3xl opacity-60"></div>
+                <div class="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-royalGold rounded-br-3xl opacity-60"></div>
+
+                <!-- CONTENT INSIDE CARD -->
+                <div class="px-6 py-12 text-center bg-paper-pattern">
+
+                    <!-- Header -->
+                    <div data-aos="fade-down" data-aos-duration="1500">
+                        <p class="font-cinzel text-xs tracking-[0.3em] text-deepPurple uppercase mb-4">Syalom</p>
+                        <h1 class="font-script text-5xl md:text-6xl text-royalGold mb-2 drop-shadow-sm">Ibadah Syukur</h1>
+                        <div class="ornament-line"><i class="fas fa-dove text-deepPurple"></i></div>
+                        <p class="font-body text-gray-600 italic text-sm">"Segala sesuatu indah pada waktunya"</p>
+                    </div>
+
+                    <!-- FOTO KELUARGA (ARCH SHAPE) -->
+                    <div class="mt-10 mb-10 flex justify-center" data-aos="zoom-in" data-aos-duration="1500">
+                        <div class="relative w-64 h-80 floating">
+                            <!-- Placeholder Image: Ganti 'keluarga1.jpg' -->
+                            <img src="keluarga1.jpg" 
+                                 onerror="this.src='https://images.unsplash.com/photo-1511895426328-dc8714191300?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'" 
+                                 class="w-full h-full object-cover arch-image shadow-2xl" 
+                                 alt="Keluarga">
+                            
+                            <!-- Label Nama Keluarga -->
+                            <div class="absolute -bottom-5 left-1/2 transform -translate-x-1/2 bg-deepPurple text-white px-6 py-2 rounded-full border border-royalGold shadow-lg w-max">
+                                <p class="font-cinzel text-xs">Keluarga Besar</p>
+                                <p class="font-bold font-body">[Nama Keluarga]</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AYAT ALKITAB -->
+                    <div class="bg-softLilac/50 p-6 rounded-lg border border-deepPurple/10 my-10" data-aos="fade-up">
+                        <i class="fas fa-quote-left text-royalGold text-2xl mb-2"></i>
+                        <p class="font-cinzel text-deepPurple text-lg leading-relaxed font-bold">
+                            "Biarlah segala yang bernafas memuji TUHAN! Haleluya!"
+                        </p>
+                        <p class="font-body text-sm mt-3 text-gray-600 font-bold tracking-widest">— MAZMUR 150:6</p>
+                    </div>
+
+                    <!-- DETAIL ACARA -->
+                    <div class="space-y-8 mt-12" data-aos="fade-up">
+                        <h3 class="font-script text-4xl text-deepPurple">Save The Date</h3>
+                        
+                        <!-- Item Waktu -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-deepPurple rounded-full flex items-center justify-center text-royalGold shadow-lg mb-3">
+                                <i class="far fa-calendar-alt text-xl"></i>
+                            </div>
+                            <p class="font-cinzel font-bold text-gray-800 text-lg">Minggu</p>
+                            <p class="font-body text-gray-600">24 Januari 2026</p>
+                        </div>
+
+                        <!-- Item Jam -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-deepPurple rounded-full flex items-center justify-center text-royalGold shadow-lg mb-3">
+                                <i class="far fa-clock text-xl"></i>
+                            </div>
+                            <p class="font-cinzel font-bold text-gray-800 text-lg">Pukul 17.00 WITA</p>
+                            <p class="font-body text-gray-600">Sampai Selesai</p>
+                        </div>
+
+                        <!-- Item Lokasi -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-deepPurple rounded-full flex items-center justify-center text-royalGold shadow-lg mb-3">
+                                <i class="fas fa-map-marker-alt text-xl"></i>
+                            </div>
+                            <p class="font-cinzel font-bold text-gray-800 text-lg">Rumah Kel. [Nama]</p>
+                            <p class="font-body text-gray-600 px-8">Jln. Raya Tomohon - Manado, Kel. Kakaskasen (Sebelah Gereja)</p>
+                            
+                            <a href="https://goo.gl/maps" target="_blank" class="mt-4 px-6 py-2 bg-royalGold text-white font-bold rounded-full text-sm hover:bg-yellow-600 transition shadow-md">
+                                Lihat Lokasi
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- UCAPAN -->
+                    <div class="mt-16 mb-8" data-aos="fade-up">
+                        <p class="font-body text-gray-600 text-sm leading-loose">
+                            Merupakan suatu kehormatan dan sukacita bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan beribadah bersama kami.
+                        </p>
+                        <p class="font-script text-3xl text-deepPurple mt-6">Tuhan Yesus Memberkati</p>
+                    </div>
+
+                </div> <!-- End Padding -->
+                
+                <!-- Credit Song Bottom -->
+                <div class="bg-deepPurple text-white py-3 px-4 text-center">
+                    <div class="flex items-center justify-center gap-2 opacity-80">
+                        <div class="h-1 w-1 bg-royalGold rounded-full animate-bounce"></div>
+                        <div class="h-1 w-1 bg-royalGold rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                        <div class="h-1 w-1 bg-royalGold rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                        <span class="text-xs font-body tracking-wider">Now Playing: Musim Selalu Berganti</span>
+                    </div>
+                </div>
+
+            </div> <!-- End Glass Card -->
+        </div>
+    </main>
+
+    <!-- 3. SCRIPTS Libraries -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Init AOS (Animasi Scroll)
+        AOS.init({
+            once: true,
+            duration: 1000,
+            offset: 50
+        });
+
+        // --- LOGIC UTAMA ---
+        const envelope = document.getElementById('envelope');
+        const envelopeSection = document.getElementById('envelope-section');
+        const mainInvitation = document.getElementById('main-invitation');
+        const guestNameElement = document.getElementById('guest-name');
+        
+        // 1. Ambil Nama Tamu dari URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const tamu = urlParams.get('tamu') || 'Bapak/Ibu/Saudara';
+        guestNameElement.innerText = tamu;
+
+        // 2. Setup Youtube Player
+        var player;
+        var isMusicPlaying = false;
+        
+        // Load API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0', width: '0',
+                videoId: 'w-7pE4HqgSE', // ID Lagu: Musim Selalu Berganti
+                playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': 'w-7pE4HqgSE' },
+                events: { 'onReady': onPlayerReady }
+            });
+        }
+        function onPlayerReady(event) { /* Ready */ }
+
+        // 3. Fungsi Buka Amplop
+        function openEnvelope() {
+            // Animasi CSS Amplop
+            envelope.classList.add('open');
+            document.getElementById('guest-label').style.opacity = '0';
+
+            // Play Music (Delay dikit pas amplop kebuka)
+            setTimeout(() => {
+                if(player && player.playVideo) {
+                    player.playVideo();
+                    player.setVolume(70);
+                    isMusicPlaying = true;
+                }
+            }, 800);
+
+            // Transisi ke Halaman Utama
+            setTimeout(() => {
+                // Fade out envelope section
+                envelopeSection.style.opacity = '0';
+                envelopeSection.style.pointerEvents = 'none'; // Biar bisa diklik bawahnya
+
+                // Show Main Content
+                mainInvitation.style.display = 'block';
+                
+                // Trigger reflow agar transisi opacity jalan
+                void mainInvitation.offsetWidth; 
+                mainInvitation.style.opacity = '1';
+                
+                document.body.style.overflow = 'auto'; // Enable Scroll
+                window.scrollTo(0,0);
+                
+                // Hapus envelope dari DOM biar ringan (opsional)
+                setTimeout(() => envelopeSection.remove(), 2000);
+
+            }, 2000); // Waktu tunggu animasi amplop selesai
+        }
+
+        // 4. Toggle Music Button
+        function toggleMusic() {
+            const btn = document.getElementById('music-control');
+            if(isMusicPlaying) {
+                player.pauseVideo();
+                btn.classList.add('music-stopped');
+                isMusicPlaying = false;
+            } else {
+                player.playVideo();
+                btn.classList.remove('music-stopped');
+                isMusicPlaying = true;
+            }
+        }
+    </script>
+</body>
+</html>
